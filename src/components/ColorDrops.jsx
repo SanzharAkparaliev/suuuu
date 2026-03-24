@@ -8,6 +8,7 @@ function ColorDrops({ availableDrops, selectedColors, onToggleColor }) {
         {availableDrops.map((color) => (
           <button
             key={color}
+            type="button"
             className={`drop ${selectedColors.includes(color) ? "selected" : ""}`}
             style={{
               background: `radial-gradient(circle at 30% 25%, #ffffff, ${color} 45%, #0b1020 100%)`,

@@ -1,5 +1,7 @@
-import { useRef, useState } from "react";
+import { useRef } from "react";
 import WaterCanvas from "./WaterCanvas";
+import ControlBar from "./ControlBar";
+import useFullscreen from "../hooks/useFullscreen";
 
 function WaterStage({
   mood,
@@ -7,24 +9,16 @@ function WaterStage({
   started,
   pointer,
   onMove,
+  onTouchMove,
   selectedColors,
+  quote,
+  isNight,
+  onToggleTheme,
+  onNextQuote,
+  bursts,
 }) {
   const stageRef = useRef(null);
-  const [isFullscreen, setIsFullscreen] = useState(false);
-
-  const toggleFullscreen = async () => {
-    try {
-      if (!document.fullscreenElement) {
-        await stageRef.current?.requestFullscreen();
-        setIsFullscreen(true);
-      } else {
-        await document.exitFullscreen();
-        setIsFullscreen(false);
-      }
-    } catch (error) {
-      console.error("Fullscreen error:", error);
-    }
-  };
+  const { isFullscreen, toggleFullscreen } = useFullscreen(stageRef);
 
   return (
     <section className="stage-shell">
@@ -34,17 +28,18 @@ function WaterStage({
           className={`stage card ${isFullscreen ? "fullscreen-stage" : ""}`}
           onMouseMove={onMove}
           onClick={onMove}
+          onTouchMove={onTouchMove}
+          onTouchStart={onTouchMove}
         >
-          <div
-            className="location-tint"
-            style={{ background: location.overlay }}
-          />
+          <div className="location-tint" style={{ background: location.overlay }} />
 
           <WaterCanvas
             colors={selectedColors}
             mood={mood}
             pointer={pointer}
             isActive={started}
+            bursts={bursts}
+            isNight={isNight}
           />
 
           <div
@@ -59,6 +54,14 @@ function WaterStage({
             <span className="note n4">♪</span>
             <span className="note n5">♫</span>
           </div>
+
+          <ControlBar
+            isFullscreen={isFullscreen}
+            onToggleFullscreen={toggleFullscreen}
+            isNight={isNight}
+            onToggleTheme={onToggleTheme}
+            onNextQuote={onNextQuote}
+          />
 
           <div className="stage-content">
             <div>
@@ -77,7 +80,7 @@ function WaterStage({
             </div>
 
             <div className="bottom-block">
-              <blockquote>{location.quote}</blockquote>
+              <blockquote>{quote}</blockquote>
 
               <div className="music-notes">
                 <span>♪</span>
@@ -89,9 +92,6 @@ function WaterStage({
               <div className="actions">
                 <button className="primary-btn">Видеону сактоо</button>
                 <button className="secondary-btn">Бөлүшүү</button>
-                <button className="fullscreen-btn" onClick={toggleFullscreen}>
-                  {isFullscreen ? "Кичирейтүү" : "Толук экран"}
-                </button>
               </div>
             </div>
           </div>

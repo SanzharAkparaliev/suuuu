@@ -6,7 +6,9 @@ import ColorDrops from "./components/ColorDrops";
 import MusicInfo from "./components/MusicInfo";
 import WaterStage from "./components/WaterStage";
 import SoundEngine from "./components/SoundEngine";
+import IntroFlow from "./components/IntroFlow";
 import { moods, locations } from "./data/appData.js";
+import { pickQuote } from "./data/quotes.js";
 
 function App() {
   const [selectedMood, setSelectedMood] = useState("dreamy");
@@ -15,16 +17,32 @@ function App() {
     "#8b5cf6",
     "#22d3ee",
     "#f472b6",
+    "#f6c35a",
   ]);
   const [pointer, setPointer] = useState({ x: 50, y: 50 });
   const [started, setStarted] = useState(false);
   const [soundEnabled, setSoundEnabled] = useState(false);
   const [triggerPulse, setTriggerPulse] = useState(0);
+  const [quoteIndex, setQuoteIndex] = useState(0);
+  const [isNight, setIsNight] = useState(true);
+  const [showIntro, setShowIntro] = useState(true);
+  const [bursts, setBursts] = useState(null);
+
   const lastPulseRef = useRef(0);
 
   const mood = moods.find((item) => item.id === selectedMood);
   const location = locations.find((item) => item.id === selectedLocation);
   const availableDrops = location.palette;
+  const quote = pickQuote(location.id, quoteIndex);
+
+  const triggerBurst = (color, x = 50, y = 50) => {
+    setBursts({
+      color,
+      x,
+      y,
+      id: Date.now(),
+    });
+  };
 
   const toggleColor = (color) => {
     setSelectedColors((prev) => {
@@ -41,12 +59,23 @@ function App() {
 
       return [...prev, color];
     });
+
+    triggerBurst(color, 18 + Math.random() * 18, 72 + Math.random() * 18);
   };
 
   const handleLocationChange = (locationId) => {
     setSelectedLocation(locationId);
     const nextLocation = locations.find((item) => item.id === locationId);
-    setSelectedColors(nextLocation.palette.slice(0, 3));
+    setSelectedColors(nextLocation.palette);
+    setQuoteIndex(0);
+  };
+
+  const pulse = () => {
+    const now = performance.now();
+    if (now - lastPulseRef.current > 160) {
+      setTriggerPulse((prev) => prev + 1);
+      lastPulseRef.current = now;
+    }
   };
 
   const handleMove = (e) => {
@@ -56,22 +85,33 @@ function App() {
 
     setPointer({ x, y });
     setStarted(true);
+    pulse();
+  };
 
-    const now = performance.now();
-    if (now - lastPulseRef.current > 160) {
-      setTriggerPulse((prev) => prev + 1);
-      lastPulseRef.current = now;
-    }
+  const handleTouchMove = (e) => {
+    const touch = e.touches?.[0];
+    if (!touch) return;
+
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = ((touch.clientX - rect.left) / rect.width) * 100;
+    const y = ((touch.clientY - rect.top) / rect.height) * 100;
+
+    setPointer({ x, y });
+    setStarted(true);
+    pulse();
   };
 
   return (
-    <div className="app">
+    <div className={`app ${isNight ? "night-mode" : "day-mode"}`}>
       <div className="container">
         <Hero />
+
+        <IntroFlow open={showIntro} onClose={() => setShowIntro(false)} />
 
         <SoundEngine
           pointer={pointer}
           mood={mood}
+          location={location}
           enabled={soundEnabled}
           triggerPulse={triggerPulse}
         />
@@ -99,6 +139,7 @@ function App() {
             <MusicInfo
               soundEnabled={soundEnabled}
               onToggleSound={() => setSoundEnabled((prev) => !prev)}
+              isNight={isNight}
             />
           </aside>
 
@@ -109,6 +150,12 @@ function App() {
             pointer={pointer}
             selectedColors={selectedColors}
             onMove={handleMove}
+            onTouchMove={handleTouchMove}
+            quote={quote}
+            isNight={isNight}
+            onToggleTheme={() => setIsNight((prev) => !prev)}
+            onNextQuote={() => setQuoteIndex((prev) => prev + 1)}
+            bursts={bursts}
           />
         </main>
       </div>

@@ -1,3 +1,4 @@
+import { useRef, useState } from "react";
 import WaterCanvas from "./WaterCanvas";
 
 function WaterStage({
@@ -8,10 +9,32 @@ function WaterStage({
   onMove,
   selectedColors,
 }) {
+  const stageRef = useRef(null);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+
+  const toggleFullscreen = async () => {
+    try {
+      if (!document.fullscreenElement) {
+        await stageRef.current?.requestFullscreen();
+        setIsFullscreen(true);
+      } else {
+        await document.exitFullscreen();
+        setIsFullscreen(false);
+      }
+    } catch (error) {
+      console.error("Fullscreen error:", error);
+    }
+  };
+
   return (
     <section className="stage-shell">
       <div className="tablet-frame">
-        <section className="stage card" onMouseMove={onMove} onClick={onMove}>
+        <section
+          ref={stageRef}
+          className={`stage card ${isFullscreen ? "fullscreen-stage" : ""}`}
+          onMouseMove={onMove}
+          onClick={onMove}
+        >
           <div
             className="location-tint"
             style={{ background: location.overlay }}
@@ -39,7 +62,7 @@ function WaterStage({
 
           <div className="stage-content">
             <div>
-              <p className="stage-label">ЖАНДУУ СУУ СЕССИЯСЫ</p>
+              <p className="stage-label">КЕРЕМЕТ СҮРӨТ ЖАСАДЫҢ!</p>
               <h2>{location.title}</h2>
               <p className="stage-text">
                 {mood.title} маанайы үчүн ылайыкташкан агым. Түстөр биригип,
@@ -66,6 +89,9 @@ function WaterStage({
               <div className="actions">
                 <button className="primary-btn">Видеону сактоо</button>
                 <button className="secondary-btn">Бөлүшүү</button>
+                <button className="fullscreen-btn" onClick={toggleFullscreen}>
+                  {isFullscreen ? "Кичирейтүү" : "Толук экран"}
+                </button>
               </div>
             </div>
           </div>

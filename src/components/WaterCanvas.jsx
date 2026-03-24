@@ -21,8 +21,11 @@ function WaterCanvas({ colors, mood, pointer, isActive }) {
   const ripplesRef = useRef([]);
   const particlesRef = useRef([]);
   const lastPointerRef = useRef({ x: 50, y: 50 });
+  const pointerRef = useRef(pointer);
 
   useEffect(() => {
+    pointerRef.current = pointer;
+
     const prev = lastPointerRef.current;
     const moved =
       Math.abs(prev.x - pointer.x) > 2 || Math.abs(prev.y - pointer.y) > 2;
@@ -73,12 +76,9 @@ function WaterCanvas({ colors, mood, pointer, isActive }) {
     resize();
 
     const observer = new ResizeObserver(resize);
-    observer.observe(canvas.parentElement);
+    if (canvas.parentElement) observer.observe(canvas.parentElement);
 
     let t = 0;
-
-    const speedFactor =
-      mood.id === "energetic" ? 1.5 : mood.id === "anxious" ? 0.65 : 1;
 
     const drawBackground = (w, h, c1, c2, c3) => {
       const bg = ctx.createLinearGradient(0, 0, w, h);
@@ -107,27 +107,6 @@ function WaterCanvas({ colors, mood, pointer, isActive }) {
       }
 
       ctx.restore();
-
-      ctx.save();
-      ctx.strokeStyle = hexToRgba(c1, 0.05);
-      ctx.lineWidth = 2;
-
-      for (let i = 0; i < 12; i += 1) {
-        ctx.beginPath();
-        for (let x = 0; x <= w; x += 20) {
-          const y =
-            h * 0.18 +
-            i * 34 +
-            Math.sin(x * 0.01 + t * 0.015 + i) * 8 +
-            Math.cos(x * 0.004 + t * 0.01 + i) * 4;
-
-          if (x === 0) ctx.moveTo(x, y);
-          else ctx.lineTo(x, y);
-        }
-        ctx.stroke();
-      }
-
-      ctx.restore();
     };
 
     const drawRibbon = ({
@@ -140,6 +119,7 @@ function WaterCanvas({ colors, mood, pointer, isActive }) {
       glow = 26,
       phase = 0,
       alpha = 1,
+      speedFactor = 1,
     }) => {
       const w = canvas.clientWidth;
 
@@ -176,11 +156,10 @@ function WaterCanvas({ colors, mood, pointer, isActive }) {
       ctx.restore();
     };
 
-  
-
     const drawCoreLight = (w, h) => {
-      const px = (pointer.x / 100) * w;
-      const py = (pointer.y / 100) * h;
+      const currentPointer = pointerRef.current;
+      const px = (currentPointer.x / 100) * w;
+      const py = (currentPointer.y / 100) * h;
 
       const radial = ctx.createRadialGradient(px, py, 0, px, py, 180);
       radial.addColorStop(0, "rgba(255,255,255,0.18)");
@@ -234,6 +213,9 @@ function WaterCanvas({ colors, mood, pointer, isActive }) {
       const c3 = colors[2] || "#a78bfa";
       const gold = "#f6c35a";
 
+      const speedFactor =
+        mood.id === "energetic" ? 1.5 : mood.id === "anxious" ? 0.65 : 1;
+
       ctx.clearRect(0, 0, w, h);
 
       drawBackground(w, h, c1, c2, c3);
@@ -249,6 +231,7 @@ function WaterCanvas({ colors, mood, pointer, isActive }) {
         glow: 36,
         phase: 0,
         alpha: 0.95,
+        speedFactor,
       });
 
       drawRibbon({
@@ -261,6 +244,7 @@ function WaterCanvas({ colors, mood, pointer, isActive }) {
         glow: 58,
         phase: 1.1,
         alpha: 0.95,
+        speedFactor,
       });
 
       drawRibbon({
@@ -273,6 +257,7 @@ function WaterCanvas({ colors, mood, pointer, isActive }) {
         glow: 34,
         phase: 2.4,
         alpha: 0.95,
+        speedFactor,
       });
 
       drawRibbon({
@@ -285,6 +270,7 @@ function WaterCanvas({ colors, mood, pointer, isActive }) {
         glow: 46,
         phase: 3.2,
         alpha: 0.9,
+        speedFactor,
       });
 
       drawRibbon({
@@ -297,6 +283,7 @@ function WaterCanvas({ colors, mood, pointer, isActive }) {
         glow: 20,
         phase: 4.2,
         alpha: 0.95,
+        speedFactor,
       });
 
       drawRipples(w, h);
@@ -312,7 +299,7 @@ function WaterCanvas({ colors, mood, pointer, isActive }) {
       cancelAnimationFrame(animationRef.current);
       observer.disconnect();
     };
-  }, [colors, mood, pointer]);
+  }, [colors, mood]);
 
   return <canvas ref={canvasRef} className="water-canvas" />;
 }

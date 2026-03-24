@@ -1,10 +1,11 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Hero from "./components/Hero";
 import MoodSelector from "./components/MoodSelector";
 import LocationSelector from "./components/LocationSelector";
 import ColorDrops from "./components/ColorDrops";
 import MusicInfo from "./components/MusicInfo";
 import WaterStage from "./components/WaterStage";
+import SoundEngine from "./components/SoundEngine";
 import { moods, locations } from "./data/appData.js";
 
 function App() {
@@ -17,6 +18,9 @@ function App() {
   ]);
   const [pointer, setPointer] = useState({ x: 50, y: 50 });
   const [started, setStarted] = useState(false);
+  const [soundEnabled, setSoundEnabled] = useState(false);
+  const [triggerPulse, setTriggerPulse] = useState(0);
+  const lastPulseRef = useRef(0);
 
   const mood = moods.find((item) => item.id === selectedMood);
   const location = locations.find((item) => item.id === selectedLocation);
@@ -49,14 +53,28 @@ function App() {
     const rect = e.currentTarget.getBoundingClientRect();
     const x = ((e.clientX - rect.left) / rect.width) * 100;
     const y = ((e.clientY - rect.top) / rect.height) * 100;
+
     setPointer({ x, y });
     setStarted(true);
+
+    const now = performance.now();
+    if (now - lastPulseRef.current > 160) {
+      setTriggerPulse((prev) => prev + 1);
+      lastPulseRef.current = now;
+    }
   };
 
   return (
     <div className="app">
       <div className="container">
         <Hero />
+
+        <SoundEngine
+          pointer={pointer}
+          mood={mood}
+          enabled={soundEnabled}
+          triggerPulse={triggerPulse}
+        />
 
         <main className="layout">
           <aside className="sidebar card">
@@ -78,7 +96,10 @@ function App() {
               onToggleColor={toggleColor}
             />
 
-            <MusicInfo />
+            <MusicInfo
+              soundEnabled={soundEnabled}
+              onToggleSound={() => setSoundEnabled((prev) => !prev)}
+            />
           </aside>
 
           <WaterStage

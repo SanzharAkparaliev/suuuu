@@ -6,7 +6,6 @@ import ColorDrops from "./components/ColorDrops";
 import MusicInfo from "./components/MusicInfo";
 import WaterStage from "./components/WaterStage";
 import { moods, locations } from "./data/appData.js";
-import { buildStageBackground, buildWaveStyle } from "./utils/waterHelpers.js";
 
 function App() {
   const [selectedMood, setSelectedMood] = useState("dreamy");
@@ -45,9 +44,6 @@ function App() {
     const nextLocation = locations.find((item) => item.id === locationId);
     setSelectedColors(nextLocation.palette.slice(0, 3));
   };
-
-  const stageBackground = buildStageBackground(pointer, selectedColors);
-  const waveStyle = buildWaveStyle(selectedColors, mood);
 
   const handleMove = (e) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -90,8 +86,7 @@ function App() {
             location={location}
             started={started}
             pointer={pointer}
-            stageBackground={stageBackground}
-            waveStyle={waveStyle}
+            selectedColors={selectedColors}
             onMove={handleMove}
           />
         </main>

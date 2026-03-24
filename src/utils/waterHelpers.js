@@ -6,11 +6,11 @@ export function buildStageBackground(pointer, selectedColors) {
 
   return {
     background: `
-      radial-gradient(circle at ${pointer.x}% ${pointer.y}%, rgba(255,255,255,0.18), transparent 14%),
-      radial-gradient(circle at 18% 25%, ${c1}55, transparent 28%),
-      radial-gradient(circle at 82% 20%, ${c2}50, transparent 26%),
-      radial-gradient(circle at 68% 78%, ${c3}55, transparent 28%),
-      radial-gradient(circle at 30% 78%, ${c4}40, transparent 24%),
+      radial-gradient(circle at ${pointer.x}% ${pointer.y}%, rgba(255,255,255,0.12), transparent 14%),
+      radial-gradient(circle at 18% 25%, ${c1}22, transparent 28%),
+      radial-gradient(circle at 82% 20%, ${c2}20, transparent 26%),
+      radial-gradient(circle at 68% 78%, ${c3}24, transparent 28%),
+      radial-gradient(circle at 30% 78%, ${c4}18, transparent 24%),
       linear-gradient(135deg, #050816 0%, #091225 40%, #0b1020 100%)
     `,
   };

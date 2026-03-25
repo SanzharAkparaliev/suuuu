@@ -1,7 +1,27 @@
-import { useRef } from "react";
+import { useMemo, useRef, useState } from "react";
 import WaterCanvas from "./WaterCanvas";
 import ControlBar from "./ControlBar";
 import useFullscreen from "../hooks/useFullscreen";
+
+function downloadBlob(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
+}
+
+function safeFileNamePart(value) {
+  return String(value || "")
+    .trim()
+    .toLowerCase()
+    .replaceAll(/\s+/g, "-")
+    .replaceAll(/[^a-z0-9а-яё_-]+/gi, "")
+    .slice(0, 40);
+}
 
 function WaterStage({
   mood,
@@ -19,6 +39,117 @@ function WaterStage({
 }) {
   const stageRef = useRef(null);
   const { isFullscreen, toggleFullscreen } = useFullscreen(stageRef);
+  const [isRecording, setIsRecording] = useState(false);
+  const [lastCapture, setLastCapture] = useState(null);
+  const [saving, setSaving] = useState(false);
+
+  const captureBaseName = useMemo(() => {
+    const moodPart = safeFileNamePart(mood?.id || mood?.title);
+    const locPart = safeFileNamePart(location?.id || location?.title);
+    return `zhivaya-voda_${locPart || "location"}_${moodPart || "mood"}`;
+  }, [mood, location]);
+
+  const getCanvas = () => {
+    const host = stageRef.current;
+    if (!host) return null;
+    return host.querySelector("canvas");
+  };
+
+  const captureScreenshot = async () => {
+    const canvas = getCanvas();
+    if (!canvas) return null;
+
+    const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+    if (!blob) return null;
+    const filename = `${captureBaseName}_${Date.now()}.png`;
+    return { kind: "image", blob, filename, mime: "image/png" };
+  };
+
+  const recordShortVideo = async (durationMs = 6000) => {
+    const canvas = getCanvas();
+    if (!canvas || !canvas.captureStream || !window.MediaRecorder) return null;
+
+    const stream = canvas.captureStream(30);
+    const candidates = [
+      "video/webm;codecs=vp9",
+      "video/webm;codecs=vp8",
+      "video/webm",
+    ];
+    const mimeType = candidates.find((t) => MediaRecorder.isTypeSupported(t)) || "";
+
+    const recorder = new MediaRecorder(stream, mimeType ? { mimeType } : undefined);
+    const chunks = [];
+
+    recorder.ondataavailable = (e) => {
+      if (e.data && e.data.size > 0) chunks.push(e.data);
+    };
+
+    const stopped = new Promise((resolve) => {
+      recorder.onstop = () => resolve();
+    });
+
+    recorder.start(250);
+    await new Promise((r) => setTimeout(r, durationMs));
+    recorder.stop();
+    await stopped;
+
+    stream.getTracks().forEach((t) => t.stop());
+
+    const blob = new Blob(chunks, { type: recorder.mimeType || "video/webm" });
+    if (!blob.size) return null;
+    const filename = `${captureBaseName}_${Date.now()}.webm`;
+    return { kind: "video", blob, filename, mime: blob.type || "video/webm" };
+  };
+
+  const handleSave = async () => {
+    if (saving) return;
+    setSaving(true);
+    try {
+      // Prefer video when possible; fallback to screenshot.
+      setIsRecording(true);
+      const video = await recordShortVideo(6500);
+      setIsRecording(false);
+
+      if (video) {
+        setLastCapture(video);
+        downloadBlob(video.blob, video.filename);
+        return;
+      }
+
+      const shot = await captureScreenshot();
+      if (!shot) return;
+      setLastCapture(shot);
+      downloadBlob(shot.blob, shot.filename);
+    } finally {
+      setIsRecording(false);
+      setSaving(false);
+    }
+  };
+
+  const handleShare = async () => {
+    const capture = lastCapture || (await captureScreenshot());
+    if (!capture) return;
+
+    setLastCapture(capture);
+
+    try {
+      const file = new File([capture.blob], capture.filename, { type: capture.mime });
+      const canShareFile = !!navigator.canShare?.({ files: [file] });
+
+      if (navigator.share && canShareFile) {
+        await navigator.share({
+          title: "ЖИВАЯ ВОДА",
+          text: "Моя сессия «Живая вода».",
+          files: [file],
+        });
+        return;
+      }
+    } catch {
+      // ignore and fallback to download
+    }
+
+    downloadBlob(capture.blob, capture.filename);
+  };
 
   return (
     <section className="stage-shell">
@@ -90,8 +221,23 @@ function WaterStage({
               </div>
 
               <div className="actions">
-                <button className="primary-btn">Видеону сактоо</button>
-                <button className="secondary-btn">Бөлүшүү</button>
+                <button
+                  type="button"
+                  className="primary-btn"
+                  onClick={handleSave}
+                  disabled={saving}
+                  aria-busy={saving}
+                >
+                  {isRecording ? "Запись…" : "Сохранить"}
+                </button>
+                <button
+                  type="button"
+                  className="secondary-btn"
+                  onClick={handleShare}
+                  disabled={saving}
+                >
+                  Поделиться
+                </button>
               </div>
             </div>
           </div>

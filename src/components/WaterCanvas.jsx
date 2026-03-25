@@ -51,6 +51,7 @@ function WaterCanvas({ colors, mood, pointer, isActive, bursts, isNight }) {
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
+
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
@@ -80,6 +81,7 @@ function WaterCanvas({ colors, mood, pointer, isActive, bursts, isNight }) {
     };
 
     resize();
+
     const observer = new ResizeObserver(resize);
     if (canvas.parentElement) observer.observe(canvas.parentElement);
 
@@ -87,6 +89,7 @@ function WaterCanvas({ colors, mood, pointer, isActive, bursts, isNight }) {
 
     const drawBackground = (w, h, c1, c2, c3) => {
       const bg = ctx.createLinearGradient(0, 0, w, h);
+
       if (isNight) {
         bg.addColorStop(0, "#040812");
         bg.addColorStop(0.45, "#081325");
@@ -96,6 +99,7 @@ function WaterCanvas({ colors, mood, pointer, isActive, bursts, isNight }) {
         bg.addColorStop(0.5, "#183b61");
         bg.addColorStop(1, "#244f7d");
       }
+
       ctx.fillStyle = bg;
       ctx.fillRect(0, 0, w, h);
 
@@ -246,7 +250,7 @@ function WaterCanvas({ colors, mood, pointer, isActive, bursts, isNight }) {
       const c3 = colors[2] || "#a78bfa";
       const gold = colors[3] || "#f6c35a";
 
-      const speedFactor = mood.speed;
+      const speedFactor = mood?.speed ?? 1;
 
       ctx.clearRect(0, 0, w, h);
 
@@ -271,7 +275,7 @@ function WaterCanvas({ colors, mood, pointer, isActive, bursts, isNight }) {
         thickness: 38,
         amplitude: 24,
         speed: 0.016,
-        colorA: hexToRgba(c2, 0.20),
+        colorA: hexToRgba(c2, 0.2),
         colorB: hexToRgba(c3, 0.35),
         glow: 54,
         phase: 1.1,
@@ -285,23 +289,10 @@ function WaterCanvas({ colors, mood, pointer, isActive, bursts, isNight }) {
         amplitude: 18,
         speed: 0.024,
         colorA: hexToRgba(gold, 0.95),
-        colorB: "rgba(255,255,255,0.9)",
-        glow: 34,
-        phase: 2.4,
-        alpha: 0.95,
-        speedFactor,
-      });
-
-      drawRibbon({
-        yBase: h * 0.64,
-        thickness: 10,
-        amplitude: 12,
-        speed: 0.026,
-        colorA: "rgba(255,255,255,0.42)",
-        colorB: hexToRgba(c2, 0.55),
-        glow: 20,
-        phase: 4.2,
-        alpha: 0.95,
+        colorB: hexToRgba(c1, 0.8),
+        glow: 30,
+        phase: 2.2,
+        alpha: 0.9,
         speedFactor,
       });
 

@@ -580,7 +580,7 @@ blockquote {
   }
 
   .stage-content h2 {
-    font-size: 38px;
+    font-size: 40px;
   }
 
   .drop {
@@ -589,6 +589,21 @@ blockquote {
   }
 
   blockquote {
+    font-size: 18px;
+  }
+
+  .stage-content {
+    min-height: 520px;
+  }
+
+  .music-notes {
+    font-size: 36px;
+    gap: 16px;
+  }
+
+  .primary-btn,
+  .secondary-btn {
+    padding: 16px 24px;
     font-size: 16px;
   }
 
@@ -598,7 +613,7 @@ blockquote {
   }
 
   .stage {
-    min-height: 500px;
+    min-height: 560px;
     border-radius: 20px;
   }
 

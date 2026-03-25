@@ -21,7 +21,10 @@ function App() {
   ]);
   const [pointer, setPointer] = useState({ x: 50, y: 50 });
   const [started, setStarted] = useState(false);
-  const [soundEnabled, setSoundEnabled] = useState(false);
+
+  // Кааласаң false кылып койсоң болот, бирок тест үчүн true жакшы
+  const [soundEnabled, setSoundEnabled] = useState(true);
+
   const [triggerPulse, setTriggerPulse] = useState(0);
   const [quoteIndex, setQuoteIndex] = useState(0);
   const [isNight, setIsNight] = useState(true);
@@ -30,9 +33,11 @@ function App() {
 
   const lastPulseRef = useRef(0);
 
-  const mood = moods.find((item) => item.id === selectedMood);
-  const location = locations.find((item) => item.id === selectedLocation);
-  const availableDrops = location.palette;
+  const mood = moods.find((item) => item.id === selectedMood) || moods[0];
+  const location =
+    locations.find((item) => item.id === selectedLocation) || locations[0];
+
+  const availableDrops = location?.palette || [];
   const quote = pickQuote(location.id, quoteIndex);
 
   const triggerBurst = (color, x = 50, y = 50) => {
@@ -66,7 +71,9 @@ function App() {
   const handleLocationChange = (locationId) => {
     setSelectedLocation(locationId);
     const nextLocation = locations.find((item) => item.id === locationId);
-    setSelectedColors(nextLocation.palette);
+    if (nextLocation?.palette) {
+      setSelectedColors(nextLocation.palette);
+    }
     setQuoteIndex(0);
   };
 

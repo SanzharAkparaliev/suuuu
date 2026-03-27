@@ -7,6 +7,7 @@ import MusicInfo from "./components/MusicInfo";
 import WaterStage from "./components/WaterStage";
 import SoundEngine from "./components/SoundEngine";
 import IntroFlow from "./components/IntroFlow";
+import BreathingGuide from "./components/BreathingGuide";
 import { moods, locations } from "./data/appData.js";
 import { pickQuote } from "./data/quotes.js";
 
@@ -21,15 +22,14 @@ function App() {
   ]);
   const [pointer, setPointer] = useState({ x: 50, y: 50 });
   const [started, setStarted] = useState(false);
-
-  // Кааласаң false кылып койсоң болот, бирок тест үчүн true жакшы
   const [soundEnabled, setSoundEnabled] = useState(true);
-
   const [triggerPulse, setTriggerPulse] = useState(0);
   const [quoteIndex, setQuoteIndex] = useState(0);
   const [isNight, setIsNight] = useState(true);
   const [showIntro, setShowIntro] = useState(true);
   const [bursts, setBursts] = useState(null);
+  const [breathingActive, setBreathingActive] = useState(false);
+  const [breathingPhase, setBreathingPhase] = useState(null);
 
   const lastPulseRef = useRef(0);
 
@@ -41,45 +41,32 @@ function App() {
   const quote = pickQuote(location.id, quoteIndex);
 
   const triggerBurst = (color, x = 50, y = 50) => {
-    setBursts({
-      color,
-      x,
-      y,
-      id: Date.now(),
-    });
+    setBursts({ color, x, y, id: Date.now() });
   };
 
   const toggleColor = (color) => {
     setSelectedColors((prev) => {
       const exists = prev.includes(color);
-
       if (exists) {
         if (prev.length === 1) return prev;
         return prev.filter((item) => item !== color);
       }
-
-      if (prev.length >= 4) {
-        return [...prev.slice(1), color];
-      }
-
+      if (prev.length >= 4) return [...prev.slice(1), color];
       return [...prev, color];
     });
-
     triggerBurst(color, 18 + Math.random() * 18, 72 + Math.random() * 18);
   };
 
   const handleLocationChange = (locationId) => {
     setSelectedLocation(locationId);
     const nextLocation = locations.find((item) => item.id === locationId);
-    if (nextLocation?.palette) {
-      setSelectedColors(nextLocation.palette);
-    }
+    if (nextLocation?.palette) setSelectedColors(nextLocation.palette);
     setQuoteIndex(0);
   };
 
   const pulse = () => {
     const now = performance.now();
-    if (now - lastPulseRef.current > 160) {
+    if (now - lastPulseRef.current > 140) {
       setTriggerPulse((prev) => prev + 1);
       lastPulseRef.current = now;
     }
@@ -89,22 +76,19 @@ function App() {
     const rect = e.currentTarget.getBoundingClientRect();
     const x = ((e.clientX - rect.left) / rect.width) * 100;
     const y = ((e.clientY - rect.top) / rect.height) * 100;
-
     setPointer({ x, y });
-    setStarted(true);
+    if (!started) setStarted(true);
     pulse();
   };
 
   const handleTouchMove = (e) => {
     const touch = e.touches?.[0];
     if (!touch) return;
-
     const rect = e.currentTarget.getBoundingClientRect();
     const x = ((touch.clientX - rect.left) / rect.width) * 100;
     const y = ((touch.clientY - rect.top) / rect.height) * 100;
-
     setPointer({ x, y });
-    setStarted(true);
+    if (!started) setStarted(true);
     pulse();
   };
 
@@ -121,6 +105,7 @@ function App() {
           location={location}
           enabled={soundEnabled}
           triggerPulse={triggerPulse}
+          breathingPhase={breathingPhase}
         />
 
         <main className="layout">
@@ -163,6 +148,9 @@ function App() {
             onToggleTheme={() => setIsNight((prev) => !prev)}
             onNextQuote={() => setQuoteIndex((prev) => prev + 1)}
             bursts={bursts}
+            breathingActive={breathingActive}
+            onToggleBreathing={() => setBreathingActive((prev) => !prev)}
+            onBreathingPhaseChange={setBreathingPhase}
           />
         </main>
       </div>

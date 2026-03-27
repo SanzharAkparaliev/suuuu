@@ -448,4 +448,135 @@ button {
   .music-notes {
     font-size: 28px;
   }
+
+  .control-bar {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .mini-btn {
+    font-size: 12px;
+    padding: 6px 10px;
+  }
+
+  .breathing-center {
+    width: 200px;
+    height: 200px;
+  }
+}
+
+/* ── Control bar ── */
+.control-bar {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 10;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.mini-btn {
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 999px;
+  padding: 8px 14px;
+  cursor: pointer;
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 13px;
+  transition: 0.2s ease;
+  backdrop-filter: blur(6px);
+}
+
+.mini-btn:hover {
+  background: rgba(255, 255, 255, 0.15);
+  border-color: rgba(103, 232, 249, 0.4);
+  transform: translateY(-1px);
+}
+
+.session-timer {
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  backdrop-filter: blur(6px);
+}
+
+/* ── Breathing guide ── */
+.breathing-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  background: rgba(0, 0, 0, 0.15);
+}
+
+.breathing-center {
+  position: relative;
+  width: 260px;
+  height: 260px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.breathing-ring {
+  position: absolute;
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+  border: 2px solid rgba(103, 232, 249, 0.5);
+  box-shadow:
+    0 0 40px rgba(103, 232, 249, 0.15),
+    inset 0 0 30px rgba(103, 232, 249, 0.08);
+}
+
+.breathing-glow {
+  position: absolute;
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+}
+
+.breathing-text {
+  position: relative;
+  text-align: center;
+  z-index: 1;
+}
+
+.breathing-label {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.92);
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.4);
+}
+
+.breathing-cycles {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+/* ── Music actions ── */
+.music-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+  flex-wrap: wrap;
+}
+
+.theme-chip {
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(255, 255, 255, 0.65);
+  font-size: 13px;
 }

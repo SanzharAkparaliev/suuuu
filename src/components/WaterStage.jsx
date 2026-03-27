@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState } from "react";
 import WaterCanvas from "./WaterCanvas";
 import ControlBar from "./ControlBar";
+import BreathingGuide from "./BreathingGuide";
 import useFullscreen from "../hooks/useFullscreen";
 
 function downloadBlob(blob, filename) {
@@ -36,6 +37,9 @@ function WaterStage({
   onToggleTheme,
   onNextQuote,
   bursts,
+  breathingActive,
+  onToggleBreathing,
+  onBreathingPhaseChange,
 }) {
   const stageRef = useRef(null);
   const { isFullscreen, toggleFullscreen } = useFullscreen(stageRef);
@@ -58,8 +62,9 @@ function WaterStage({
   const captureScreenshot = async () => {
     const canvas = getCanvas();
     if (!canvas) return null;
-
-    const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+    const blob = await new Promise((resolve) =>
+      canvas.toBlob(resolve, "image/png"),
+    );
     if (!blob) return null;
     const filename = `${captureBaseName}_${Date.now()}.png`;
     return { kind: "image", blob, filename, mime: "image/png" };
@@ -75,9 +80,13 @@ function WaterStage({
       "video/webm;codecs=vp8",
       "video/webm",
     ];
-    const mimeType = candidates.find((t) => MediaRecorder.isTypeSupported(t)) || "";
+    const mimeType =
+      candidates.find((t) => MediaRecorder.isTypeSupported(t)) || "";
 
-    const recorder = new MediaRecorder(stream, mimeType ? { mimeType } : undefined);
+    const recorder = new MediaRecorder(
+      stream,
+      mimeType ? { mimeType } : undefined,
+    );
     const chunks = [];
 
     recorder.ondataavailable = (e) => {
@@ -105,7 +114,6 @@ function WaterStage({
     if (saving) return;
     setSaving(true);
     try {
-      // Prefer video when possible; fallback to screenshot.
       setIsRecording(true);
       const video = await recordShortVideo(6500);
       setIsRecording(false);
@@ -133,7 +141,9 @@ function WaterStage({
     setLastCapture(capture);
 
     try {
-      const file = new File([capture.blob], capture.filename, { type: capture.mime });
+      const file = new File([capture.blob], capture.filename, {
+        type: capture.mime,
+      });
       const canShareFile = !!navigator.canShare?.({ files: [file] });
 
       if (navigator.share && canShareFile) {
@@ -151,6 +161,8 @@ function WaterStage({
     downloadBlob(capture.blob, capture.filename);
   };
 
+  const accentColor = selectedColors[1] || selectedColors[0] || "#22d3ee";
+
   return (
     <section className="stage-shell">
       <div className="tablet-frame">
@@ -162,7 +174,10 @@ function WaterStage({
           onTouchMove={onTouchMove}
           onTouchStart={onTouchMove}
         >
-          <div className="location-tint" style={{ background: location.overlay }} />
+          <div
+            className="location-tint"
+            style={{ background: location.overlay }}
+          />
 
           <WaterCanvas
             colors={selectedColors}
@@ -186,12 +201,21 @@ function WaterStage({
             <span className="note n5">♫</span>
           </div>
 
+          <BreathingGuide
+            active={breathingActive}
+            onPhaseChange={onBreathingPhaseChange}
+            accentColor={accentColor}
+          />
+
           <ControlBar
             isFullscreen={isFullscreen}
             onToggleFullscreen={toggleFullscreen}
             isNight={isNight}
             onToggleTheme={onToggleTheme}
             onNextQuote={onNextQuote}
+            breathingActive={breathingActive}
+            onToggleBreathing={onToggleBreathing}
+            sessionStarted={started}
           />
 
           <div className="stage-content">
@@ -228,7 +252,7 @@ function WaterStage({
                   disabled={saving}
                   aria-busy={saving}
                 >
-                  {isRecording ? "Запись…" : "Сохранить"}
+                  {isRecording ? "Жазуу..." : "Сактоо"}
                 </button>
                 <button
                   type="button"
@@ -236,7 +260,7 @@ function WaterStage({
                   onClick={handleShare}
                   disabled={saving}
                 >
-                  Поделиться
+                  Бөлүшүү
                 </button>
               </div>
             </div>
